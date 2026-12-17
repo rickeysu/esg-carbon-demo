@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f6">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>森永續 ESG 管理平台｜Demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17231e;
+      --muted: #748078;
+      --line: #e7ece8;
+      --paper: #fff;
+      --canvas: #f5f7f6;
+      --green: #18794e;
+      --green-dark: #125e3c;
+      --green-soft: #e9f5ee;
+      --lime: #d7ed9f;
+      --amber: #a9660a;
+      --amber-soft: #fff4df;
+      --red: #b54747;
+      --red-soft: #fff0ef;
+      --blue: #426c99;
+      --blue-soft: #edf4fb;
+      --shadow: 0 8px 26px rgba(20, 43, 31, .045);
+      font-family: Inter, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 14px; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh;
+      padding: 25px 16px 18px; background: #fff; border-right: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 28px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px;
+      color: #fff; background: var(--green); font-size: 19px; font-weight: 800;
+    }
+    .brand-name { font-size: 16px; font-weight: 760; letter-spacing: -.4px; }
+    .brand-sub { color: var(--muted); font-size: 10px; margin-top: 2px; letter-spacing: .45px; }
+    .nav-label { padding: 8px 12px 9px; color: #9aa39d; font-size: 10px; font-weight: 750; letter-spacing: 1.15px; }
+    .nav { display: grid; gap: 4px; }
+    .nav button {
+      display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 12px;
+      text-align: left; color: #66736b; background: transparent; border: 0; border-radius: 9px;
+      font-size: 13px; font-weight: 570; transition: .15s ease;
+    }
+    .nav button:hover { color: var(--green-dark); background: #f5f8f6; }
+    .nav button.active { color: var(--green-dark); background: var(--green-soft); font-weight: 700; }
+    .nav-icon { display: grid; place-items: center; width: 20px; font-size: 16px; }
+    .nav-count { margin-left: auto; padding: 2px 7px; color: var(--amber); background: var(--amber-soft); border-radius: 20px; font-size: 10px; }
+    .sidebar-spacer { flex: 1; }
+    .help-card { padding: 13px; background: #f6f8f6; border: 1px solid #edf0ed; border-radius: 11px; }
+    .help-title { font-size: 12px; font-weight: 700; }
+    .help-copy { margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .demo-badge { margin: 13px 10px 0; color: #8b948e; font-size: 10px; }
+
+    .main { min-width: 0; }
+    .topbar {
+      position: sticky; z-index: 4; top: 0; display: flex; align-items: center; justify-content: space-between;
+      min-height: 68px; padding: 0 36px; background: rgba(255,255,255,.92);
+      border-bottom: 1px solid var(--line); backdrop-filter: blur(12px);
+    }
+    .crumb { color: #8a948d; font-size: 12px; }
+    .crumb strong { color: #39473f; font-weight: 650; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .period-select, .icon-button {
+      min-height: 34px; color: #3d4c43; background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    }
+    .period-select { padding: 0 30px 0 11px; font-size: 12px; }
+    .voice-button {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px;
+      color: #526057; background: #fff; border: 1px solid var(--line); border-radius: 8px; font-size: 11px;
+    }
+    .voice-button.active { color: var(--green-dark); background: var(--green-soft); border-color: #cde3d5; }
+    .voice-button .voice-dot { width: 6px; height: 6px; background: #abb6ae; border-radius: 50%; }
+    .voice-button.active .voice-dot { background: #2c9a64; box-shadow: 0 0 0 3px #d8ecdf; }
+    .narration-button {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px;
+      color: var(--green-dark); background: var(--green-soft); border: 1px solid #d5e9dc; border-radius: 8px; font-size: 11px;
+    }
+    .icon-button { position: relative; width: 35px; font-size: 16px; }
+    .notify-dot { position: absolute; top: 6px; right: 7px; width: 6px; height: 6px; background: #e28e43; border: 1px solid #fff; border-radius: 50%; }
+    .avatar { display: grid; place-items: center; width: 32px; height: 32px; color: #236043; background: #e5f1e8; border-radius: 50%; font-size: 11px; font-weight: 750; }
+    .content { width: min(1320px, 100%); margin: 0 auto; padding: 31px 36px 50px; }
+    .demo-note { display: flex; align-items: center; gap: 8px; margin-bottom: 21px; padding: 9px 12px; color: #72511d; background: #fff8e9; border: 1px solid #f4e4c5; border-radius: 8px; font-size: 11px; }
+    .demo-note .dot { width: 7px; height: 7px; background: #d99433; border-radius: 50%; }
+    .speech-warning { margin: -10px 0 18px; padding: 12px 14px; color: #784b28; background: #fff5e9; border: 1px solid #f0dfc7; border-radius: 9px; font-size: 11px; line-height: 1.6; }
+    .speech-warning p { margin: 3px 0 8px; color: #826b53; }
+    .speech-transcript { margin-top: 9px; padding-top: 9px; color: #46534b; border-top: 1px solid #efdfc8; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 23px; }
+    h1 { margin: 0; font-size: 25px; letter-spacing: -.65px; line-height: 1.25; }
+    .subtitle { margin-top: 7px; color: var(--muted); font-size: 12px; }
+    .button-row { display: flex; align-items: center; gap: 9px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px;
+      padding: 0 13px; color: #34443a; background: #fff; border: 1px solid #dfe6e1; border-radius: 8px;
+      font-size: 12px; font-weight: 650; transition: .15s ease;
+    }
+    .btn:hover { background: #f7faf8; border-color: #c8d6cc; }
+    .btn-primary { color: #fff; background: var(--green); border-color: var(--green); }
+    .btn-primary:hover { color: #fff; background: var(--green-dark); border-color: var(--green-dark); }
+    .btn-soft { color: var(--green-dark); background: var(--green-soft); border-color: transparent; }
+    .btn-small { min-height: 29px; padding: 0 9px; font-size: 11px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .grid { display: grid; gap: 16px; }
+    .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 17px; }
+    .card { min-width: 0; padding: 18px; background: var(--paper); border: 1px solid #e9eeea; border-radius: 12px; box-shadow: var(--shadow); }
+    .kpi { padding: 16px 17px; }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; font-weight: 560; }
+    .kpi-glyph { display: grid; place-items: center; width: 29px; height: 29px; color: var(--green); background: var(--green-soft); border-radius: 8px; font-size: 15px; }
+    .kpi-value { margin-top: 12px; font-size: 25px; font-weight: 760; letter-spacing: -.7px; }
+    .kpi-foot { display: flex; align-items: center; gap: 5px; margin-top: 5px; color: #78827b; font-size: 10px; }
+    .delta { color: var(--green); font-weight: 700; }
+    .delta.warn { color: var(--amber); }
+    .value-teaser { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 17px; padding: 17px 19px; background: linear-gradient(110deg, #edf7f0, #f8fbf8); border: 1px solid #dfece2; border-radius: 12px; }
+    .value-teaser-title { color: #315440; font-size: 12px; font-weight: 740; }
+    .value-teaser-copy { margin-top: 5px; color: #708078; font-size: 10px; }
+    .value-teaser-stats { display: flex; align-items: center; gap: 22px; }
+    .value-teaser-stat span { display: block; color: #7c8980; font-size: 9px; }
+    .value-teaser-stat strong { display: block; margin-top: 4px; color: #234b34; font-size: 16px; }
+    .two-col { grid-template-columns: minmax(0, 1.55fr) minmax(270px, .9fr); margin-bottom: 17px; }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .card-title { margin: 0; font-size: 13px; font-weight: 740; }
+    .card-sub { margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .legend { display: flex; gap: 13px; color: #77827a; font-size: 10px; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend i { width: 7px; height: 7px; background: var(--green); border-radius: 50%; }
+    .legend .target-dot { background: #c7d2ca; }
+    .chart-wrap { height: 183px; }
+    .chart-wrap svg { width: 100%; height: 100%; overflow: visible; }
+    .chart-gridline { stroke: #edf1ee; stroke-width: 1; }
+    .chart-text { fill: #97a19a; font-size: 9px; }
+    .chart-line { fill: none; stroke: #188452; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .chart-target { fill: none; stroke: #c5d0c8; stroke-width: 1.6; stroke-dasharray: 4 5; }
+    .chart-fill { fill: url(#areaFill); }
+    .chart-dot { fill: #fff; stroke: #188452; stroke-width: 2; }
+    .pillar-list { display: grid; gap: 14px; }
+    .pillar-top { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 11px; }
+    .pillar-top span:first-child { color: #4a574f; }
+    .pillar-top strong { font-size: 11px; }
+    .progress { height: 6px; overflow: hidden; background: #eff2ef; border-radius: 20px; }
+    .progress span { display: block; height: 100%; background: #44956d; border-radius: inherit; }
+    .progress.amber span { background: #e4aa52; }
+    .progress.blue span { background: #7396ba; }
+    .progress.purple span { background: #9380ba; }
+    .table-card { padding: 0; overflow: hidden; }
+    .table-card .card-head { margin: 0; padding: 18px 19px 14px; }
+    .table-actions { display: flex; align-items: center; gap: 8px; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+    th { padding: 10px 19px; color: #8b958e; background: #fafbfa; border-top: 1px solid #edf0ed; border-bottom: 1px solid #edf0ed; font-size: 9px; font-weight: 720; letter-spacing: .35px; }
+    td { padding: 12px 19px; border-bottom: 1px solid #f0f2f0; color: #46534b; font-size: 11px; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fbfcfb; }
+    .metric-name { color: #28372e; font-size: 11px; font-weight: 680; }
+    .metric-code { margin-top: 4px; color: #9aa39d; font-size: 9px; }
+    .owner { display: flex; align-items: center; gap: 7px; }
+    .owner-avatar { display: grid; place-items: center; width: 22px; height: 22px; color: #456b55; background: #edf3ee; border-radius: 50%; font-size: 9px; font-weight: 700; }
+    .status { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 20px; font-size: 9px; font-weight: 670; }
+    .status::before { width: 5px; height: 5px; content: ""; background: currentColor; border-radius: 50%; }
+    .status.pending { color: var(--amber); background: var(--amber-soft); }
+    .status.review { color: var(--blue); background: var(--blue-soft); }
+    .status.approved { color: var(--green); background: var(--green-soft); }
+    .status.risk { color: #a5544e; background: #fff0ee; }
+    .table-footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 19px; border-top: 1px solid #edf0ed; color: #8b958e; font-size: 10px; }
+    .activity-list { display: grid; gap: 0; }
+    .activity { display: flex; gap: 10px; padding: 11px 0; border-bottom: 1px solid #f0f2f0; }
+    .activity:last-child { border-bottom: 0; }
+    .activity-icon { display: grid; place-items: center; flex: 0 0 28px; height: 28px; color: var(--green); background: var(--green-soft); border-radius: 8px; font-size: 12px; }
+    .activity-copy { color: #59665e; font-size: 10px; line-height: 1.55; }
+    .activity-copy strong { color: #303e35; font-weight: 680; }
+    .activity-time { margin-top: 3px; color: #a0a9a2; font-size: 9px; }
+    .callout { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; padding: 11px; color: #76571d; background: #fff9ec; border: 1px solid #f4ebd8; border-radius: 9px; }
+    .callout-icon { font-size: 14px; }
+    .callout strong { display: block; margin-bottom: 4px; font-size: 10px; }
+    .callout p { margin: 0; color: #8b7548; font-size: 9px; line-height: 1.55; }
+    .toolbar { display: flex; align-items: center; gap: 8px; }
+    .search, .filter {
+      height: 35px; padding: 0 10px; color: #46534b; background: #fff; border: 1px solid #e1e7e2; border-radius: 8px; font-size: 11px;
+    }
+    .search { width: 210px; }
+    .filter { min-width: 124px; }
+    .toolbar .btn { height: 35px; }
+    .section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .risk-card { position: relative; padding: 17px; }
+    .risk-card-top { display: flex; justify-content: space-between; gap: 10px; }
+    .risk-tag { color: #9b5b13; background: #fff3dc; padding: 4px 7px; border-radius: 20px; font-size: 9px; font-weight: 700; }
+    .risk-card h3 { margin: 10px 0 5px; font-size: 13px; }
+    .risk-card p { margin: 0; color: #758078; font-size: 10px; line-height: 1.65; }
+    .risk-meta { display: flex; justify-content: space-between; margin-top: 15px; padding-top: 12px; color: #849087; border-top: 1px solid #edf0ed; font-size: 9px; }
+    .risk-meta strong { color: #46534b; font-weight: 650; }
+    .value-scenarios { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 16px 0; }
+    .value-scenario { padding: 16px; }
+    .value-scenario.selected { border-color: #b7d8c3; box-shadow: inset 0 0 0 1px #b7d8c3, var(--shadow); }
+    .scenario-label { color: #78837b; font-size: 10px; font-weight: 650; }
+    .scenario-net { margin: 8px 0 4px; font-size: 21px; font-weight: 760; letter-spacing: -.5px; }
+    .scenario-roi { color: #758078; font-size: 10px; }
+    .value-chart { display: grid; gap: 15px; }
+    .value-row { display: grid; grid-template-columns: 128px minmax(80px, 1fr) 100px; align-items: center; gap: 10px; }
+    .value-row-label { color: #5e6a62; font-size: 10px; }
+    .value-track { height: 9px; overflow: hidden; background: #f0f3f0; border-radius: 20px; }
+    .value-track span { display: block; height: 100%; background: #60a879; border-radius: inherit; transition: width .2s ease; }
+    .value-track .market-bar { background: #47936a; }
+    .value-track .risk-bar { background: #83b98f; }
+    .value-track .investment-bar { background: #d3a454; }
+    .value-amount { color: #39473f; text-align: right; font-size: 10px; font-weight: 680; }
+    .value-inputs { display: grid; gap: 12px; }
+    .value-input-row { display: grid; grid-template-columns: minmax(0, 1fr) 142px; align-items: center; gap: 12px; }
+    .value-input-label { color: #4a574f; font-size: 10px; font-weight: 680; }
+    .value-input-hint { margin-top: 4px; color: #88938b; font-size: 9px; line-height: 1.5; }
+    .currency-input { position: relative; }
+    .currency-input span { position: absolute; top: 50%; left: 9px; color: #859087; font-size: 10px; transform: translateY(-50%); }
+    .currency-input input { width: 100%; height: 34px; padding: 0 9px 0 38px; color: #35433a; background: #fff; border: 1px solid #dfe6e1; border-radius: 7px; text-align: right; font-size: 11px; }
+    .currency-input input:focus { border-color: #6ea783; outline: 2px solid #e9f5ee; }
+    .value-summary { padding: 13px; background: #f6f9f7; border-radius: 9px; }
+    .value-summary-line { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; color: #657168; font-size: 10px; }
+    .value-summary-line strong { color: #35433a; font-weight: 700; }
+    .value-summary-line.total { margin-top: 5px; padding-top: 10px; border-top: 1px solid #e1e9e3; color: #35433a; font-weight: 700; }
+    .method-note { padding: 12px 14px; color: #725a2d; background: #fff9ec; border: 1px solid #f1e7d2; border-radius: 9px; font-size: 10px; line-height: 1.7; }
+    .method-note strong { color: #604718; }
+    .case-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 16px 0; }
+    .case-card { display: flex; flex-direction: column; gap: 11px; }
+    .case-tag { color: var(--green-dark); font-size: 9px; font-weight: 750; letter-spacing: .5px; }
+    .case-card h3 { margin: 0; font-size: 13px; }
+    .case-card p { margin: 0; color: #69756d; font-size: 10px; line-height: 1.7; }
+    .case-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .case-metric { padding: 9px; background: #f7f9f7; border-radius: 8px; }
+    .case-metric span { display: block; color: #818d84; font-size: 9px; }
+    .case-metric strong { display: block; margin-top: 4px; color: #2b4936; font-size: 14px; }
+    .case-source { margin-top: auto; padding-top: 9px; border-top: 1px solid #edf0ed; color: #89938c; font-size: 9px; line-height: 1.5; }
+    .case-source a { color: #28714a; text-decoration: underline; text-underline-offset: 2px; }
+    .case-caveat { margin: 0 0 17px; color: #7b725f; font-size: 9px; line-height: 1.6; }
+    .opportunity-playbook { margin: 16px 0; }
+    .playbook-list { display: grid; gap: 0; }
+    .playbook-row { display: grid; grid-template-columns: 170px 1fr 190px; gap: 14px; padding: 12px 0; border-top: 1px solid #eef1ee; }
+    .playbook-row:first-child { border-top: 0; }
+    .playbook-row strong { color: #39473f; font-size: 10px; }
+    .playbook-row span { color: #748078; font-size: 10px; line-height: 1.5; }
+    .disclosure-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .disclosure-card { padding: 17px; }
+    .disclosure-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .disclosure-ref { color: #88948b; font-size: 9px; font-weight: 700; letter-spacing: .5px; }
+    .disclosure-card h3 { margin: 7px 0 6px; font-size: 12px; }
+    .disclosure-card p { min-height: 32px; margin: 0; color: #758078; font-size: 10px; line-height: 1.6; }
+    .disclosure-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 11px; border-top: 1px solid #eef1ee; }
+    .disclosure-owner { color: #869088; font-size: 9px; }
+    .empty-state { padding: 34px; color: #79847d; text-align: center; font-size: 12px; }
+    .toast {
+      position: fixed; z-index: 20; right: 24px; bottom: 24px; display: flex; align-items: center; gap: 9px;
+      max-width: min(380px, calc(100vw - 32px)); padding: 12px 15px; color: #fff; background: #1d3828;
+      border-radius: 9px; box-shadow: 0 10px 30px rgba(16, 36, 24, .2); font-size: 12px;
+      opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .modal-backdrop { position: fixed; z-index: 10; inset: 0; display: none; place-items: center; padding: 20px; background: rgba(20, 34, 26, .38); }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: min(500px, 100%); max-height: 90vh; overflow-y: auto; padding: 21px; background: #fff; border-radius: 14px; box-shadow: 0 20px 70px rgba(0,0,0,.2); }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+    .modal-head h2 { margin: 0; font-size: 17px; }
+    .modal-head p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .close-button { width: 30px; height: 30px; color: #66736b; background: #f5f7f5; border: 0; border-radius: 7px; font-size: 16px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #526057; font-size: 10px; font-weight: 670; }
+    .field input, .field select, .field textarea { width: 100%; min-height: 36px; padding: 8px 10px; color: #334138; background: #fff; border: 1px solid #dde5df; border-radius: 7px; outline: none; font-size: 11px; }
+    .field textarea { min-height: 68px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #6ea783; box-shadow: 0 0 0 3px #e9f5ee; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 17px; padding-top: 13px; border-top: 1px solid #eef1ee; }
+    .mobile-menu { display: none; }
+    @media (max-width: 1050px) {
+      .app { grid-template-columns: 218px minmax(0, 1fr); }
+      .content { padding-right: 24px; padding-left: 24px; }
+      .topbar { padding-right: 24px; padding-left: 24px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: minmax(0, 1.3fr) minmax(250px, .9fr); }
+    }
+    @media (max-width: 760px) {
+      .app { display: block; }
+      .sidebar { position: fixed; z-index: 8; left: 0; width: 248px; transform: translateX(-105%); transition: transform .2s ease; box-shadow: 8px 0 28px rgba(0,0,0,.08); }
+      .sidebar.open { transform: translateX(0); }
+      .topbar { min-height: 59px; padding: 0 16px; }
+      .mobile-menu { display: inline-grid; place-items: center; width: 32px; height: 32px; margin-right: 9px; color: #526057; background: #f6f8f6; border: 0; border-radius: 7px; }
+      .crumb-wrap { display: flex; align-items: center; }
+      .period-select { max-width: 92px; padding-left: 7px; font-size: 10px; }
+      .voice-button { width: 34px; justify-content: center; padding: 0; }
+      .voice-button .voice-label { display: none; }
+      .narration-button { width: 34px; justify-content: center; padding: 0; }
+      .narration-button .narration-label { display: none; }
+      .top-actions { gap: 7px; }
+      .content { padding: 20px 15px 34px; }
+      .page-head { align-items: flex-start; flex-direction: column; }
+      h1 { font-size: 22px; }
+      .two-col { grid-template-columns: 1fr; }
+      .value-teaser { align-items: flex-start; flex-direction: column; }
+      .value-teaser-stats { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+      .value-teaser-stat { min-width: calc(50% - 12px); }
+      .value-teaser-stats .btn { flex: 1 1 100%; }
+      .section-grid, .disclosure-grid { grid-template-columns: 1fr; }
+      .value-scenarios { grid-template-columns: 1fr; }
+      .case-grid { grid-template-columns: 1fr; }
+      .playbook-row { grid-template-columns: 1fr; gap: 4px; }
+      .value-row { grid-template-columns: 105px minmax(50px, 1fr) 78px; gap: 7px; }
+      .value-input-row { grid-template-columns: minmax(0, 1fr) 120px; }
+      .toolbar { width: 100%; flex-wrap: wrap; }
+      .search { flex: 1; min-width: 120px; }
+      .filter { flex: 1; min-width: 100px; }
+      .toolbar .btn { flex: 1; }
+      .table-card .card-head { align-items: flex-start; flex-direction: column; }
+      .table-actions { width: 100%; justify-content: space-between; }
+      .kpi { padding: 13px; }
+      .kpi-value { font-size: 22px; }
+      .demo-note { align-items: flex-start; line-height: 1.5; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">森</div>
+        <div><div class="brand-name">森永續</div><div class="brand-sub">SUSTAINABILITY HUB</div></div>
+      </div>
+      <div class="nav-label">工作空間</div>
+      <nav class="nav" aria-label="主要導覽">
+        <button class="active" data-view="carbon"><span class="nav-icon">⌁</span>碳足跡介紹</button>
+        <button data-view="dashboard"><span class="nav-icon">▦</span>總覽儀表板</button>
+        <button data-view="value"><span class="nav-icon">↗</span>商業價值試算</button>
+        <button data-view="collection"><span class="nav-icon">▤</span>資料收集<span class="nav-count" id="pending-count">3</span></button>
+        <button data-view="risks"><span class="nav-icon">◇</span>風險與機會</button>
+        <button data-view="disclosures"><span class="nav-icon">▧</span>揭露管理</button>
+      </nav>
+      <div class="nav-label" style="margin-top:19px">管理</div>
+      <nav class="nav" aria-label="管理導覽">
+        <button data-view="settings"><span class="nav-icon">⚙</span>設定與資料字典</button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="help-card">
+        <div class="help-title">需要協助？</div>
+        <div class="help-copy">查看填報指引，或聯絡永續管理團隊。</div>
+        <button class="btn btn-small" style="margin-top:10px" data-action="help">查看操作指引　↗</button>
+      </div>
+      <div class="demo-badge">DEMO 環境 · 資料僅供展示</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb-wrap">
+          <button class="mobile-menu" id="menuToggle" aria-label="開啟導覽">☰</button>
+          <div class="crumb">森永續 <span style="padding:0 6px;color:#c0c8c2">/</span> <strong id="crumb-title">碳足跡介紹</strong></div>
+        </div>
+        <div class="top-actions">
+          <select class="period-select" id="yearSelect" aria-label="報導年度">
+            <option>2026 年度</option><option>2025 年度</option>
+          </select>
+          <button class="narration-button" id="narrationButton" type="button" aria-label="直接播放本頁介紹">
+            <span aria-hidden="true">▶</span><span class="narration-label">直接播放</span>
+          </button>
+          <button class="voice-button" id="voiceButton" type="button" aria-pressed="false" aria-label="開啟自動語音導覽">
+            <span class="voice-dot"></span><span class="voice-label">自動語音</span>
+          </button>
+          <button class="icon-button" id="notificationButton" aria-label="通知">♧<span class="notify-dot"></span></button>
+          <div class="avatar" title="永續管理者">林</div>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="demo-note"><span class="dot"></span><span><strong>互動式 Demo</strong>　以下公司、指標與數值皆為虛構示範資料；操作會儲存在此瀏覽器。</span></div>
+        <div class="speech-warning" id="speechWarning" role="status" hidden>
+          <strong id="speechWarningTitle">語音無法播放</strong>
+          <p id="speechWarningMessage"></p>
+          <button class="btn btn-small" id="transcriptToggle" type="button">閱讀本頁文字介紹</button>
+          <div class="speech-transcript" id="speechTranscript" hidden></div>
+        </div>
+
+        <section class="view active" id="view-carbon">
+          <div class="page-head">
+            <div><h1>碳足跡是什麼？</h1><div class="subtitle">先認識排放從哪裡來、如何估算，以及為什麼企業要管理它。</div></div>
+            <div class="button-row">
+              <button class="btn" data-action="carbon-narration" type="button">▶　直接播放介紹</button>
+              <button class="btn btn-primary" data-nav="value">看碳減量商機試算 →</button>
+            </div>
+          </div>
+          <div class="demo-note"><span class="dot"></span><span><strong>入門說明</strong>　以下以企業營運碳足跡為主；這裡的係數及試算數字是教學示例，不是正式盤查結果。</span></div>
+          <div class="grid two-col">
+            <article class="card">
+              <div class="card-head"><div><h2 class="card-title">簡單來說</h2><div class="card-sub">碳足跡不是只計算二氧化碳</div></div></div>
+              <p style="margin:0;color:#59665e;font-size:12px;line-height:1.8">碳足跡是某個企業、產品、服務或活動，在明確的範圍與期間內，直接或間接造成的溫室氣體排放總量。不同氣體會依其暖化影響換算成共同單位「二氧化碳當量」，常寫作 kgCO₂e 或 tCO₂e。</p>
+              <div class="value-summary" style="margin-top:14px"><div class="value-summary-line"><span>企業碳足跡</span><strong>公司營運與價值鏈的排放</strong></div><div class="value-summary-line"><span>產品碳足跡</span><strong>產品生命週期中的排放</strong></div></div>
+            </article>
+            <article class="card">
+              <div class="card-head"><div><h2 class="card-title">怎麼估算？</h2><div class="card-sub">先有活動數據，再使用適用的排放係數</div></div></div>
+              <div class="value-summary"><div class="value-summary-line"><span>基本公式</span><strong>活動數據 × 排放係數</strong></div><div class="value-summary-line"><span>用電示例</span><strong>1,000 kWh × 0.5 kgCO₂e／kWh</strong></div><div class="value-summary-line total"><span>示例結果</span><strong>500 kgCO₂e = 0.5 tCO₂e</strong></div></div>
+              <div class="callout"><span class="callout-icon">i</span><div><strong>排放係數要選對</strong><p>示例係數僅為教學用。正式計算應依據所在地、報導年度、能源種類、組織邊界及採用的方法，記錄係數來源與版本。</p></div></div>
+            </article>
+          </div>
+          <div class="card opportunity-playbook">
+            <div class="card-head"><div><h2 class="card-title">企業盤查常見的三個範疇</h2><div class="card-sub">以溫室氣體盤查常用的 Scope 1、2、3 分類理解排放來源。</div></div></div>
+            <div class="playbook-list">
+              <div class="playbook-row"><strong>範疇一｜直接排放</strong><span>公司可控制或擁有的排放源，例如鍋爐燃料、公司車輛燃油、製程排放與冷媒逸散。</span><span>常見數據：燃料用量、冷媒補充量</span></div>
+              <div class="playbook-row"><strong>範疇二｜能源間接排放</strong><span>公司購買並使用的電力、蒸汽、熱能或冷能所產生的排放。</span><span>常見數據：電費帳單、能源用量</span></div>
+              <div class="playbook-row"><strong>範疇三｜其他價值鏈排放</strong><span>上下游活動的其他間接排放，例如採購原料、運輸、商務差旅、產品使用與處置；需依適用性評估。</span><span>常見數據：採購、物流、差旅與產品資料</span></div>
+            </div>
+          </div>
+          <div class="grid section-grid">
+            <article class="card"><h2 class="card-title">為什麼企業要知道？</h2><p style="margin:9px 0 0;color:#69756d;font-size:11px;line-height:1.7">找出排放熱點，協助設定減碳優先順序、追蹤年度改善，並回應客戶、供應鏈、投資人或適用揭露要求。</p></article>
+            <article class="card"><h2 class="card-title">它和商業價值的關係</h2><p style="margin:9px 0 0;color:#69756d;font-size:11px;line-height:1.7">節能減碳可能同時降低能源費；碳成本、供應鏈訂單或低碳產品機會則須按企業實際情況驗證。排放減量本身不等於營收或保證獲利。</p></article>
+          </div>
+          <div class="card opportunity-playbook">
+            <div class="card-head"><div><h2 class="card-title">碳管理服務可以賣什麼？</h2><div class="card-sub">依產品型態、收入方式與進入門檻，企業可選擇一種或組合經營模式。</div></div><span class="status approved">商業模式</span></div>
+            <div class="playbook-list">
+              <div class="playbook-row"><strong>盤查顧問</strong><span>碳盤查、產品碳足跡、CBAM 申報協助等專案服務。</span><span>進入門檻較低；主要靠專業人力，容易削價競爭。</span></div>
+              <div class="playbook-row"><strong>第三方查驗</strong><span>查證企業或產品排放資料、盤查報告及減量申報。</span><span>需取得認證資格與查驗能力，市場門檻較高。</span></div>
+              <div class="playbook-row"><strong>軟體與數據</strong><span>碳管理系統、ERP 串接、供應商資料收集與排放係數管理。</span><span>可收訂閱費且較能規模化；前期需投入資料、開發與維運成本。</span></div>
+              <div class="playbook-row"><strong>減碳工程</strong><span>節能改善、設備汰換、熱回收、再生能源與綠電整合。</span><span>專案金額較大；需技術實力、施工／財務風險控管與資金能力。</span></div>
+              <div class="playbook-row"><strong>教育訓練</strong><span>企業內訓、碳盤查操作課程、人才培訓與證照課程。</span><span>成本較低、較快進場；客戶單值與持續成長天花板較低。</span></div>
+            </div>
+            <div class="callout"><span class="callout-icon">↗</span><div><strong>商業模式組合建議</strong><p>可由盤查顧問建立客戶需求，再導入軟體訂閱；確認減碳熱點後，再提供工程專案或查驗合作。收入與毛利應分開估算，避免把專案價值、訂閱收入與節能效益混為一項。</p></div></div>
+          </div>
+          <div class="card opportunity-playbook">
+            <div class="card-head"><div><h2 class="card-title">建議切入：專精產業、接續到減碳、服務中小供應商</h2><div class="card-sub">以扣件、金屬加工或電子零組件產業為例，建立可重複交付的市場主張。</div></div><span class="status approved">進場策略</span></div>
+            <div class="playbook-list">
+              <div class="playbook-row"><strong>① 聚焦一個產業</strong><span>選擇扣件、金屬加工或電子零組件等單一產業，熟悉製程、設備、排放熱點、產品規格與大客戶要求。</span><span>以產業流程、案例與術語建立專業可信度；避免一開始服務所有產業。</span></div>
+              <div class="playbook-row"><strong>② 從盤查做到減碳</strong><span>先建立基線、蒐集能源與製程數據，再找出電費與排放熱點，接著規劃設備汰換、熱回收、製程改善與綠電。</span><span>服務價值可直接連到節能、碳成本降低與減碳成果，較容易說明收費理由。</span></div>
+              <div class="playbook-row"><strong>③ 鎖定中小供應商</strong><span>承接大客戶要求的碳數據、盤查、佐證與問卷需求；多數中小供應商沒有專責永續人員或資料系統。</span><span>提供標準化盤查包、定期數據更新與大客戶格式轉換，提高續約與重複服務機率。</span></div>
+            </div>
+            <div class="value-summary" style="margin-top:14px">
+              <div class="value-summary-line"><span>示例客戶痛點</span><strong>大客戶要求數據，內部卻缺人、缺資料、缺流程</strong></div>
+              <div class="value-summary-line"><span>可收費方式</span><strong>盤查導入費＋年度資料維護費＋減碳工程或節能成效費</strong></div>
+              <div class="value-summary-line total"><span>成交優勢</span><strong>懂製程、能算碳、能落地、能交出可被驗證的成果</strong></div>
+            </div>
+            <div class="callout"><span class="callout-icon">i</span><div><strong>建議不要一開始賣通用平台</strong><p>先以人工＋產業模板驗證需求，再把重複的資料欄位、排放係數、報告格式與客戶問卷做成可複用系統。服務關係應先證明節能與碳數據價值，再考慮規模化軟體投資。</p></div></div>
+          </div>
+          <div class="card opportunity-playbook">
+            <div class="card-head"><div><h2 class="card-title">若走軟體與平台：優先做哪幾個方向？</h2><div class="card-sub">先抓資料痛點，再針對產業與法規建立可重複的工具，最後延伸為決策加值功能。</div></div><span class="status approved">產品化方向</span></div>
+            <div class="playbook-list">
+              <div class="playbook-row"><strong>資料自動收集</strong><span>從 ERP、MES、電表、發票與能源帳單抓取活動數據，自動換算單位、去重、檢查缺值並保留來源。</span><span>客戶最痛的通常是人工整理，也是軟體相對顧問更容易規模化的強項。</span></div>
+              <div class="playbook-row"><strong>特定產業產品碳足跡工具</strong><span>以扣件、金屬加工或電子零組件為例，內建製程模板、物料清單、能源配方與排放分攤邏輯。</span><span>讓中小廠不用持續聘用顧問，也能依規則算出產品碳足跡；可作訂閱或按產品計費。</span></div>
+              <div class="playbook-row"><strong>供應鏈數據交換</strong><span>協助大廠向供應商收集排放數據、追催填報進度、驗證格式並標示異常或缺口。</span><span>付費方是大廠，預算通常較充足；可按企業年費、供應商帳戶數或資料筆數計費。</span></div>
+              <div class="playbook-row"><strong>CBAM 申報輔助</strong><span>協助出口商整理產品、原物料、排放及供應商資料，轉成歐盟進口商需要的申報格式與佐證結構。</span><span>需求明確且有合規時程，但法規、欄位及證據要求持續變化，需要維運更新機制。</span></div>
+              <div class="playbook-row"><strong>減碳決策分析</strong><span>模擬設備汰換、製程改善、熱回收、購買綠電或供應商替換等方案，預估碳費、電費與投資回收期。</span><span>適合從基礎盤查升級為進階加值功能；需要可信的成本、排放係數與情境比較結果。</span></div>
+            </div>
+            <div class="method-note"><strong>建議優先序：</strong>① 先做一個產業的一組重複資料流程；② 再包成特定產業產品碳足跡模板；③ 接著建立供應鏈數據交換；④ 再依法規需求提供 CBAM；⑤ 最後加入設備與綠電決策模擬。先證明資料品質與節省人工，再考慮完整平台。</div>
+          </div>
+          <div class="card opportunity-playbook">
+            <div class="card-head"><div><h2 class="card-title">網通產業最值得優先做的四個商業方向</h2><div class="card-sub">以基地台、機房、企業專線與雲端服務為業務邊界，先做能看見電費效益的功能。</div></div><span class="status approved">網通專屬方向</span></div>
+            <div class="playbook-list">
+              <div class="playbook-row"><strong>① 基地台與機房能耗管理</strong><span>整合電表、網管、空調及設備運轉資料，找出異常耗電、低負載、高溫或空調浪費，並建議休眠、汰換與維護時機。</span><span>節省的電費最直接、成效最容易驗證，也是網通產品中最適合優先出售的方向。</span></div>
+              <div class="playbook-row"><strong>② 供應商碳數據平台</strong><span>向網通設備、施工、維運及物流供應商收集範疇三排放資料、佐證和活動數據，追進度並檢查異常。</span><span>付費方可由供應鏈管理或企業永續部門承擔；大廠可按供應商數量及治理需求建立企業版服務。</span></div>
+              <div class="playbook-row"><strong>③ 服務或產品碳足跡分攤</strong><span>將基地台、機房、網路設備及雲端能源排放，依規則分攤到每 GB 流量、每條企業專線、每台設備或每項雲端服務。</span><span>可回覆企業客戶對產品碳資訊的要求；分攤口徑、基準與排除項目需公開且可追溯。</span></div>
+              <div class="playbook-row"><strong>④ 綠電調度與追蹤</strong><span>管理各站點用電、綠電憑證、再生能源供應、減量目標及時間地點對應情況。</span><span>可成為進階加值；需保留憑證來源、有效期間、交易紀錄及避免重複計算的規則。</span></div>
+            </div>
+            <div class="value-summary" style="margin-top:14px">
+              <div class="value-summary-line"><span>第一優先產品</span><strong>基地台／機房能耗異常偵測與節能建議</strong></div>
+              <div class="value-summary-line"><span>可直接看見的價值</span><strong>減少 kWh、降低電費、延長設備或空調改善回收期</strong></div>
+              <div class="value-summary-line"><span>延伸收入</span><strong>供應鏈平台＋產品碳足跡報告＋綠電憑證管理</strong></div>
+              <div class="value-summary-line total"><span>推薦產品定位</span><strong>「能省電、能報碳、能回覆客戶、能追每個站點」</strong></div>
+            </div>
+            <div class="method-note"><strong>建議產品路線：</strong>先從基地台與機房的電表、網管和空調資料整合做 MVP，驗證異常偵測與節電成效；再向供應商碳數據、企業專線／流量碳分攤與綠電憑證追蹤延伸。電費節省作為主要成交證據，碳資料與合規報告作為續約與升級價值。</div>
+          </div>
+          <div class="card opportunity-playbook">
+            <div class="card-head"><div><h2 class="card-title">企業開始盤查的第一步</h2><div class="card-sub">建立可追溯的基線，才知道減碳是否有效。</div></div></div>
+            <div class="playbook-list">
+              <div class="playbook-row"><strong>1. 定義範圍與期間</strong><span>確認納入哪些法人、據點、營運活動與報導年度。</span><span>留下邊界與排除項目的理由</span></div>
+              <div class="playbook-row"><strong>2. 蒐集活動數據</strong><span>整理電費、燃料、冷媒、物流、採購等原始資料及佐證。</span><span>保留來源、單位與負責人</span></div>
+              <div class="playbook-row"><strong>3. 計算、審核、改善</strong><span>選擇適用係數，檢查計算結果，找出排放熱點並追蹤減碳行動。</span><span>保留係數版本、公式與核准紀錄</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-dashboard">
+          <div class="page-head">
+            <div><h1>永續管理總覽</h1><div class="subtitle">掌握本年度 ESG 資料收集、審核進度與關鍵績效。</div></div>
+            <div class="button-row"><button class="btn" data-action="export">↓　匯出摘要</button><button class="btn btn-primary" data-action="add-entry">＋　新增資料</button></div>
+          </div>
+          <div class="grid kpi-grid">
+            <div class="card kpi"><div class="kpi-top"><span>資料完成率</span><span class="kpi-glyph">◔</span></div><div class="kpi-value" id="kpi-completion">72%</div><div class="kpi-foot"><span class="delta">↑ 8%</span><span>較上期</span></div></div>
+            <div class="card kpi"><div class="kpi-top"><span>待審核資料</span><span class="kpi-glyph" style="color:#a9660a;background:#fff4df">◷</span></div><div class="kpi-value" id="kpi-review">3</div><div class="kpi-foot"><span class="delta warn">需於本週完成</span></div></div>
+            <div class="card kpi"><div class="kpi-top"><span>範疇一＋二排放</span><span class="kpi-glyph">⌁</span></div><div class="kpi-value">1,284<span style="font-size:13px;font-weight:600"> tCO₂e</span></div><div class="kpi-foot"><span class="delta">↓ 4.2%</span><span>較基準年</span></div></div>
+            <div class="card kpi"><div class="kpi-top"><span>揭露資料缺口</span><span class="kpi-glyph" style="color:#426c99;background:#edf4fb">⌕</span></div><div class="kpi-value" id="kpi-gaps">4</div><div class="kpi-foot"><span>IFRS S1 / S2 對照項目</span></div></div>
+          </div>
+          <div class="value-teaser">
+            <div><div class="value-teaser-title">碳足跡減量商機試算 <span class="status pending" style="margin-left:7px">示範情境</span></div><div class="value-teaser-copy">先從能源效率與排放成本估算可量化的年度效益；不含未驗證的低碳產品銷售。</div></div>
+            <div class="value-teaser-stats"><div class="value-teaser-stat"><span>年度效益機會</span><strong id="dashboard-value-benefit">NT$1,650,000</strong></div><div class="value-teaser-stat"><span>扣除投入後淨效益</span><strong id="dashboard-value-net">NT$150,000</strong></div><div class="value-teaser-stat"><span>預估 ROI</span><strong id="dashboard-value-roi">10%</strong></div><button class="btn btn-small" data-nav="value">查看試算 →</button></div>
+          </div>
+
+          <div class="grid two-col">
+            <div class="card">
+              <div class="card-head"><div><h2 class="card-title">溫室氣體排放趨勢</h2><div class="card-sub">範疇一與範疇二 · tCO₂e</div></div><div class="legend"><span><i></i>實際排放</span><span><i class="target-dot"></i>年度目標</span></div></div>
+              <div class="chart-wrap">
+                <svg viewBox="0 0 640 190" role="img" aria-label="排放趨勢折線圖">
+                  <defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#56a879" stop-opacity=".18"/><stop offset="100%" stop-color="#56a879" stop-opacity="0"/></linearGradient></defs>
+                  <line class="chart-gridline" x1="42" y1="20" x2="625" y2="20"/><line class="chart-gridline" x1="42" y1="60" x2="625" y2="60"/><line class="chart-gridline" x1="42" y1="100" x2="625" y2="100"/><line class="chart-gridline" x1="42" y1="140" x2="625" y2="140"/>
+                  <text class="chart-text" x="4" y="23">400</text><text class="chart-text" x="4" y="63">300</text><text class="chart-text" x="4" y="103">200</text><text class="chart-text" x="4" y="143">100</text>
+                  <path class="chart-target" d="M50 49 L145 58 L240 67 L335 75 L430 84 L525 94 L615 103"/>
+                  <path class="chart-fill" d="M50 35 L145 48 L240 55 L335 78 L430 83 L525 95 L615 112 L615 160 L50 160 Z"/>
+                  <path class="chart-line" d="M50 35 L145 48 L240 55 L335 78 L430 83 L525 95 L615 112"/>
+                  <circle class="chart-dot" cx="50" cy="35" r="3.5"/><circle class="chart-dot" cx="145" cy="48" r="3.5"/><circle class="chart-dot" cx="240" cy="55" r="3.5"/><circle class="chart-dot" cx="335" cy="78" r="3.5"/><circle class="chart-dot" cx="430" cy="83" r="3.5"/><circle class="chart-dot" cx="525" cy="95" r="3.5"/><circle class="chart-dot" cx="615" cy="112" r="3.5"/>
+                  <text class="chart-text" x="42" y="179">1月</text><text class="chart-text" x="137" y="179">2月</text><text class="chart-text" x="232" y="179">3月</text><text class="chart-text" x="327" y="179">4月</text><text class="chart-text" x="422" y="179">5月</text><text class="chart-text" x="517" y="179">6月</text><text class="chart-text" x="606" y="179">7月</text>
+                </svg>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h2 class="card-title">揭露準備度</h2><div class="card-sub">依 IFRS 永續揭露四大核心主題</div></div><button class="btn btn-small" data-nav="disclosures">查看明細 →</button></div>
+              <div class="pillar-list">
+                <div><div class="pillar-top"><span>治理 Governance</span><strong>86%</strong></div><div class="progress"><span style="width:86%"></span></div></div>
+                <div><div class="pillar-top"><span>策略 Strategy</span><strong>64%</strong></div><div class="progress blue"><span style="width:64%"></span></div></div>
+                <div><div class="pillar-top"><span>風險管理 Risk management</span><strong>71%</strong></div><div class="progress amber"><span style="width:71%"></span></div></div>
+                <div><div class="pillar-top"><span>指標與目標 Metrics & targets</span><strong>58%</strong></div><div class="progress purple"><span style="width:58%"></span></div></div>
+              </div>
+              <div class="callout"><span class="callout-icon">✦</span><div><strong>本週建議優先處理</strong><p>「氣候風險情境分析」仍缺少營運單位佐證，請於 12/20 前補齊。</p></div></div>
+            </div>
+          </div>
+
+          <div class="grid two-col">
+            <div class="card table-card">
+              <div class="card-head"><div><h2 class="card-title">近期資料任務</h2><div class="card-sub">需要您或部門處理的資料項目</div></div><button class="btn btn-small" data-nav="collection">查看全部 →</button></div>
+              <div class="table-scroll"><table><thead><tr><th>指標 / 資料項目</th><th>負責單位</th><th>狀態</th><th>期限</th><th></th></tr></thead><tbody id="dashboardRows"></tbody></table></div>
+              <div class="table-footer"><span id="dashboard-footer">顯示最近 4 筆任務</span><button class="btn btn-small" data-nav="collection">前往資料收集</button></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h2 class="card-title">最近活動</h2><div class="card-sub">工作空間最新動態</div></div><button class="btn btn-small" data-action="activity">全部活動</button></div>
+              <div class="activity-list" id="activityList">
+                <div class="activity"><div class="activity-icon">✓</div><div class="activity-copy"><strong>陳怡君</strong> 已核准「辦公室用電量」<div class="activity-time">今天 09:42 · 範疇二</div></div></div>
+                <div class="activity"><div class="activity-icon" style="color:#a9660a;background:#fff4df">↻</div><div class="activity-copy"><strong>林冠宇</strong> 已更新「差勤與員工人數」<div class="activity-time">昨天 16:18 · 社會</div></div></div>
+                <div class="activity"><div class="activity-icon" style="color:#426c99;background:#edf4fb">＋</div><div class="activity-copy"><strong>系統</strong> 已建立 2026 年度資料收集週期<div class="activity-time">12月 12日 10:05</div></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-value">
+          <div class="page-head">
+            <div><h1>碳足跡減量商業價值試算</h1><div class="subtitle">先以企業營運碳足跡為例，示範從排放盤查、減量措施到年度財務商機的估算。</div></div>
+            <div class="button-row"><button class="btn" id="resetValueModel" type="button">恢復示範假設</button><button class="btn btn-primary" data-action="value-narration">▶　價值摘要</button></div>
+          </div>
+          <div class="demo-note"><span class="dot"></span><span><strong>情境估算，非收益承諾</strong>　所有金額、排放係數與減量數字均為可調整的虛構示範假設；請以公司盤查邊界、所在地官方係數及財務資料驗證。</span></div>
+          <div class="card opportunity-playbook">
+            <div class="card-head"><div><h2 class="card-title">碳足跡範例：從排放盤查到商業價值</h2><div class="card-sub">企業營運溫室氣體盤查示意；tCO₂e 是把不同溫室氣體換算為二氧化碳當量。</div></div><span class="status approved">試算基準</span></div>
+            <div class="playbook-list">
+              <div class="playbook-row"><strong>① 設定盤查邊界</strong><span>範疇一：自有燃料／設備；範疇二：外購電力／能源；範疇三：價值鏈排放。</span><span>先確認法人、據點、年度及納入項目</span></div>
+              <div class="playbook-row"><strong>② 計算排放基線</strong><span>活動數據 × 適用排放係數；例如用電量 × 電力係數，並保留帳單與係數版本。</span><span>本例基線假設：1,000 tCO₂e／年</span></div>
+              <div class="playbook-row"><strong>③ 執行減碳措施</strong><span>汰換高耗能設備及能源管理，年省電 300 MWh；按示範係數 0.5 tCO₂e／MWh，減量 150 tCO₂e。</span><span>電價假設 NT$4／kWh，省下 NT$1,200,000／年</span></div>
+              <div class="playbook-row"><strong>④ 換算財務商機</strong><span>若企業確實承擔碳費／碳成本，減量可降低曝險；沒有適用成本或證據時，該項應填 0。</span><span>本例假設 NT$3,000／tCO₂e，估值 NT$450,000</span></div>
+            </div>
+            <div class="callout"><span class="callout-icon">↗</span><div><strong>本例一年期結果</strong><p>投入 NT$1,500,000；效益為能源費節省 NT$1,200,000＋有條件的碳成本降低 NT$450,000＝NT$1,650,000。淨效益約 NT$150,000、ROI 約 10%、簡易回收期約 10.9 個月。未計低碳產品新增毛利，亦未計稅、維運費及資金時間價值。</p></div></div>
+          </div>
+          <div class="grid kpi-grid">
+            <div class="card kpi"><div class="kpi-top"><span>年度投入</span><span class="kpi-glyph" style="color:#a9660a;background:#fff4df">↘</span></div><div class="kpi-value" id="value-investment">NT$1,500,000</div><div class="kpi-foot">盤查、設備改善與能源管理成本假設</div></div>
+            <div class="card kpi"><div class="kpi-top"><span>年度效益機會</span><span class="kpi-glyph">↗</span></div><div class="kpi-value" id="value-benefit">NT$1,650,000</div><div class="kpi-foot">能源費節省＋有條件的碳成本降低</div></div>
+            <div class="card kpi"><div class="kpi-top"><span>預估淨效益</span><span class="kpi-glyph">＋</span></div><div class="kpi-value" id="value-net">NT$150,000</div><div class="kpi-foot">年度效益機會－年度投入</div></div>
+            <div class="card kpi"><div class="kpi-top"><span>預估 ROI</span><span class="kpi-glyph" style="color:#426c99;background:#edf4fb">%</span></div><div class="kpi-value" id="value-roi">10%</div><div class="kpi-foot" id="value-payback">估算回收期約 10.9 個月</div></div>
+          </div>
+          <div class="grid two-col">
+            <div class="card">
+              <div class="card-head"><div><h2 class="card-title">一年期價值組合</h2><div class="card-sub">以年度投入為比較基準；效益不等於營收</div></div><span class="status approved">基準情境</span></div>
+              <div class="value-chart">
+                <div class="value-row"><span class="value-row-label">能源費用節省</span><div class="value-track"><span id="bar-energy"></span></div><span class="value-amount" id="amount-energy">NT$1,200,000</span></div>
+                <div class="value-row"><span class="value-row-label">未計低碳產品毛利</span><div class="value-track"><span class="market-bar" id="bar-market"></span></div><span class="value-amount" id="amount-market">NT$0</span></div>
+                <div class="value-row"><span class="value-row-label">碳成本降低估值</span><div class="value-track"><span class="risk-bar" id="bar-risk"></span></div><span class="value-amount" id="amount-risk">NT$450,000</span></div>
+                <div class="value-row"><span class="value-row-label">年度投入</span><div class="value-track"><span class="investment-bar" id="bar-investment"></span></div><span class="value-amount" id="amount-investment">NT$1,500,000</span></div>
+              </div>
+              <div class="value-summary" style="margin-top:20px">
+                <div class="value-summary-line"><span>能源費用節省</span><strong id="summary-energy">NT$1,200,000</strong></div>
+                <div class="value-summary-line"><span>低碳產品增量毛利（本例未計）</span><strong id="summary-market">NT$0</strong></div>
+                <div class="value-summary-line"><span>碳成本降低估值（須確認適用）</span><strong id="summary-risk">NT$450,000</strong></div>
+                <div class="value-summary-line total"><span>年度效益機會合計</span><strong id="summary-benefit">NT$1,650,000</strong></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h2 class="card-title">調整碳足跡商業案例假設</h2><div class="card-sub">金額以新台幣計；輸入後即時更新試算</div></div></div>
+              <div class="value-inputs">
+                <label class="value-input-row"><span><span class="value-input-label">一年期碳盤查與減碳投入</span><span class="value-input-hint">盤查、設備汰換、能源管理及執行成本</span></span><span class="currency-input"><span>NT$</span><input type="number" required min="0" max="1000000000000" step="10000" value="1500000" data-value-input="investment" aria-label="一年期碳盤查與減碳投入"></span></label>
+                <label class="value-input-row"><span><span class="value-input-label">能源費用節省</span><span class="value-input-hint">例如節電量 × 電價；需用帳單與改善後數據驗證</span></span><span class="currency-input"><span>NT$</span><input type="number" required min="0" max="1000000000000" step="10000" value="1200000" data-value-input="energySavings" aria-label="能源費用節省"></span></label>
+                <label class="value-input-row"><span><span class="value-input-label">低碳產品增量毛利</span><span class="value-input-hint">本碳足跡範例先填 0；有客戶需求及銷售證據再計入</span></span><span class="currency-input"><span>NT$</span><input type="number" required min="0" max="1000000000000" step="10000" value="0" data-value-input="marketOpportunity" aria-label="低碳產品增量毛利"></span></label>
+                <label class="value-input-row"><span><span class="value-input-label">碳成本降低估值</span><span class="value-input-hint">僅限確有碳費／碳價曝險且減量可降低成本；否則填 0</span></span><span class="currency-input"><span>NT$</span><input type="number" required min="0" max="1000000000000" step="10000" value="450000" data-value-input="riskAvoidance" aria-label="碳成本降低估值"></span></label>
+              </div>
+              <button class="btn" style="margin-top:15px" data-nav="risks">連結風險與機會清單 →</button>
+            </div>
+          </div>
+          <div class="grid value-scenarios" id="valueScenarios"></div>
+          <div class="method-note"><strong>計算口徑：</strong>本例減量＝節電 300 MWh × 示範電力係數 0.5 tCO₂e／MWh＝150 tCO₂e；能源費節省＝300,000 kWh × NT$4／kWh＝NT$1,200,000。年度效益機會＝能源費節省＋低碳產品增量毛利＋碳成本降低估值；淨效益＝年度效益機會－年度投入；ROI＝淨效益÷年度投入。碳成本降低僅能在公司確實承擔且金額可證明時納入，否則設為 0；不得與能源、產品等效益重複計算。情境分析係數為 60%／100%／135%，投入固定；未納入稅、維運、資金時間價值與跨年度效益。實際排放係數須採適用地區、年度及組織邊界的正式來源。</div>
+          <div class="card-head" style="margin:22px 0 12px"><div><h2 class="card-title">企業 ESG 商業案例參考</h2><div class="card-sub">公開企業資料說明「投資方向與商業結果如何連結」，不是可直接套用的 ROI。</div></div></div>
+          <div class="grid case-grid">
+            <article class="card case-card">
+              <span class="case-tag">低碳產品 × 技術投入</span>
+              <h3>比亞迪 BYD｜新能源車規模化</h3>
+              <p>2024 年公司年報揭露新能源車銷售約 427 萬輛，全年營收約人民幣 7,771 億元、歸母淨利約人民幣 403 億元；研發投入約人民幣 542 億元。可觀察的商業路徑是持續投入研發與產能，服務電動化需求。</p>
+              <div class="case-metrics"><div class="case-metric"><span>2024 新能源車銷量</span><strong>約 427 萬輛</strong></div><div class="case-metric"><span>2024 研發投入</span><strong>約 RMB 542 億</strong></div></div>
+              <div class="case-source">來源：BYD《2024 年年度報告》（2025）。營收、淨利與研發均為集團整體數字，不等於單一 ESG 專案收益。<br><a href="https://www.bydglobal.com/en/investor.html" target="_blank" rel="noopener noreferrer">BYD 投資人資訊</a></div>
+            </article>
+            <article class="card case-card">
+              <span class="case-tag">能源管理 × 產品與服務</span>
+              <h3>施耐德電機 Schneider Electric｜能源效率</h3>
+              <p>公司將能源管理與工業自動化作為核心業務。2024 年集團營收約 382 億歐元，顯示能源轉型相關產品與服務具大型市場；但公司總營收涵蓋多種業務，不能全數歸因於 ESG 或當作綠色產品營收。</p>
+              <div class="case-metrics"><div class="case-metric"><span>2024 集團營收</span><strong>約 €382 億</strong></div><div class="case-metric"><span>商業機會</span><strong>效率解決方案</strong></div></div>
+              <div class="case-source">來源：Schneider Electric《2024 全年業績》。集團營收僅作市場規模背景，非 ESG 專案回報。<br><a href="https://www.se.com/ww/en/about-us/investor-relations/financial-results/" target="_blank" rel="noopener noreferrer">Schneider 財務業績</a></div>
+            </article>
+            <article class="card case-card">
+              <span class="case-tag">永續品牌 × 消費市場</span>
+              <h3>聯合利華 Unilever｜永續生活品牌</h3>
+              <p>聯合利華 2018 年公布，其自定義的 Sustainable Living Brands 品牌組合增長速度比其他業務快 69%，並貢獻當年公司 75% 的增長。這是企業自我分類的歷史數據，適合用來理解市場策略，不代表所有 ESG 品牌都會有相同表現。</p>
+              <div class="case-metrics"><div class="case-metric"><span>品牌增速差</span><strong>快 69%</strong></div><div class="case-metric"><span>公司增長貢獻</span><strong>75%</strong></div></div>
+              <div class="case-source">來源：Unilever《2018 Full-Year Results》（2019）。歷史公司自述指標，並非獨立因果研究。<br><a href="https://www.unilever.com/investors/results-presentations-and-webcasts/" target="_blank" rel="noopener noreferrer">Unilever 財報與簡報</a></div>
+            </article>
+          </div>
+          <p class="case-caveat">案例資料來自不同公司、年度、幣別與統計口徑，不能彼此直接比較，也不能推論 ESG 單獨造成其營收或獲利。BYD、Schneider 為 2024 年度資料；Unilever 數字為 2018 年公司自述的歷史指標。正式簡報前請開啟原始年報／業績公告核對數字、範圍與最新年度。</p>
+          <div class="card opportunity-playbook">
+            <div class="card-head"><div><h2 class="card-title">如何把案例轉成自家一年期商機</h2><div class="card-sub">先從可量測的投資槓桿與財務指標估算，再由財務與業務單位驗證。</div></div></div>
+            <div class="playbook-list">
+              <div class="playbook-row"><strong>節能與設備改善</strong><span>能源盤查、設備汰換、能源管理系統</span><span>基準能源費用 × 預期節省率</span></div>
+              <div class="playbook-row"><strong>低碳產品與服務</strong><span>產品研發、低碳材料、驗證與客戶測試</span><span>可歸因增量銷售 × 毛利率</span></div>
+              <div class="playbook-row"><strong>供應鏈與碳管理</strong><span>供應商資料、減碳改善、產品追溯</span><span>風險機率變化 × 財務衝擊</span></div>
+            </div>
+          </div>
+
+        </section>
+
+        <section class="view" id="view-collection">
+          <div class="page-head"><div><h1>資料收集</h1><div class="subtitle">管理指標填報、佐證檔案與審核工作流程。</div></div><button class="btn btn-primary" data-action="add-entry">＋　新增資料項目</button></div>
+          <div class="card table-card">
+            <div class="card-head"><div><h2 class="card-title">資料任務清單</h2><div class="card-sub" id="collection-summary">依年度與負責單位追蹤填報狀態</div></div>
+              <div class="toolbar"><input class="search" id="searchInput" type="search" placeholder="搜尋指標或負責人…" aria-label="搜尋資料任務"><select class="filter" id="statusFilter" aria-label="依狀態篩選"><option value="all">所有狀態</option><option value="待填報">待填報</option><option value="待審核">待審核</option><option value="已核准">已核准</option></select><button class="btn" data-action="export">↓　匯出</button></div>
+            </div>
+            <div class="table-scroll"><table><thead><tr><th>指標 / 資料項目</th><th>負責人</th><th>數值 / 單位</th><th>狀態</th><th>到期日</th><th>操作</th></tr></thead><tbody id="collectionRows"></tbody></table></div>
+            <div class="table-footer"><span id="collection-count">—</span><span>資料示範範圍：單一企業</span></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-risks">
+          <div class="page-head"><div><h1>風險與機會</h1><div class="subtitle">追蹤可能影響企業展望的永續相關風險與機會。</div></div><button class="btn btn-primary" data-action="add-risk">＋　新增風險／機會</button></div>
+          <div class="grid kpi-grid">
+            <div class="card kpi"><div class="kpi-top"><span>已識別議題</span><span class="kpi-glyph">◇</span></div><div class="kpi-value" id="risk-total">6</div><div class="kpi-foot">跨短、中、長期追蹤</div></div>
+            <div class="card kpi"><div class="kpi-top"><span>高優先級</span><span class="kpi-glyph" style="color:#a9660a;background:#fff4df">!</span></div><div class="kpi-value">2</div><div class="kpi-foot"><span class="delta warn">需持續監控</span></div></div>
+            <div class="card kpi"><div class="kpi-top"><span>機會項目</span><span class="kpi-glyph">↗</span></div><div class="kpi-value">2</div><div class="kpi-foot">已有責任單位</div></div>
+            <div class="card kpi"><div class="kpi-top"><span>待更新評估</span><span class="kpi-glyph" style="color:#426c99;background:#edf4fb">◷</span></div><div class="kpi-value">1</div><div class="kpi-foot">本季風險檢視</div></div>
+          </div>
+          <div class="grid section-grid" id="riskGrid"></div>
+        </section>
+
+        <section class="view" id="view-disclosures">
+          <div class="page-head"><div><h1>揭露管理</h1><div class="subtitle">檢視 IFRS S1／S2 揭露要求、責任歸屬與佐證完整度。</div></div><div class="button-row"><button class="btn" data-action="export">↓　匯出對照表</button><button class="btn btn-primary" data-action="disclosure-help">揭露檢視流程</button></div></div>
+          <div class="grid kpi-grid">
+            <div class="card kpi"><div class="kpi-top"><span>要求項目</span><span class="kpi-glyph">▧</span></div><div class="kpi-value" id="disclosure-total">12</div><div class="kpi-foot">IFRS S1 與 IFRS S2 示範映射</div></div>
+            <div class="card kpi"><div class="kpi-top"><span>已完成</span><span class="kpi-glyph">✓</span></div><div class="kpi-value">7</div><div class="kpi-foot"><span class="delta">已完成內部審核</span></div></div>
+            <div class="card kpi"><div class="kpi-top"><span>進行中</span><span class="kpi-glyph" style="color:#426c99;background:#edf4fb">◷</span></div><div class="kpi-value">3</div><div class="kpi-foot">等待資料或敘述</div></div>
+            <div class="card kpi"><div class="kpi-top"><span>需補充</span><span class="kpi-glyph" style="color:#a9660a;background:#fff4df">!</span></div><div class="kpi-value" id="disclosure-gaps">2</div><div class="kpi-foot">請指派責任人追蹤</div></div>
+          </div>
+          <div class="grid disclosure-grid" id="disclosureGrid"></div>
+        </section>
+
+        <section class="view" id="view-settings">
+          <div class="page-head"><div><h1>設定與資料字典</h1><div class="subtitle">檢視本 Demo 的指標定義與操作說明。</div></div></div>
+          <div class="grid two-col">
+            <div class="card">
+              <div class="card-head"><div><h2 class="card-title">示範組織設定</h2><div class="card-sub">本地 Demo，不連接正式企業系統</div></div></div>
+              <div class="pillar-list">
+                <div class="activity"><div class="activity-icon">⌂</div><div class="activity-copy"><strong>報導實體</strong><div class="activity-time">森永續科技（示範企業） · 台灣</div></div></div>
+                <div class="activity"><div class="activity-icon">▦</div><div class="activity-copy"><strong>報導期間</strong><div class="activity-time">2026 年 1 月 1 日至 12 月 31 日</div></div></div>
+                <div class="activity"><div class="activity-icon">◎</div><div class="activity-copy"><strong>揭露參照</strong><div class="activity-time">IFRS S1／S2 示範對照；正式適用性待確認</div></div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h2 class="card-title">操作與資料說明</h2><div class="card-sub">Demo 限制</div></div></div>
+              <div class="activity-copy" style="font-size:11px;line-height:1.9">
+                此原型使用瀏覽器本機儲存，新增或審核的資料只存在目前瀏覽器。重新整理後會保留；清除瀏覽器網站資料會重置。<br><br>
+                目前沒有登入驗證、後端資料庫、正式報告產製或外部系統介接。畫面中的公司、排放量、風險與揭露狀態皆為虛構示範資料，不能作為正式揭露或合規依據。
+              </div>
+              <button class="btn" style="margin-top:15px" data-action="reset-demo">重設示範資料</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><div><h2 id="modalTitle">新增資料項目</h2><p id="modalDescription">填寫示範資料以測試收集流程。</p></div><button class="close-button" id="modalClose" aria-label="關閉">×</button></div>
+      <form id="entryForm">
+        <div class="form-grid">
+          <div class="field full"><label for="entryName">指標／資料項目 *</label><input id="entryName" name="name" required maxlength="80" placeholder="例如：年度用電量"></div>
+          <div class="field"><label for="entryCategory">ESG 類別</label><select id="entryCategory" name="category"><option>環境</option><option>社會</option><option>治理</option></select></div>
+          <div class="field"><label for="entryUnit">單位</label><input id="entryUnit" name="unit" maxlength="24" placeholder="例如：kWh"></div>
+          <div class="field"><label for="entryValue">數值</label><input id="entryValue" name="value" type="number" step="any" placeholder="可留白，稍後填報"></div>
+          <div class="field"><label for="entryOwner">負責人</label><input id="entryOwner" name="owner" maxlength="30" value="我"></div>
+          <div class="field"><label for="entryDue">到期日</label><input id="entryDue" name="due" type="date"></div>
+          <div class="field"><label for="entryStatus">初始狀態</label><select id="entryStatus" name="status"><option>待填報</option><option>待審核</option></select></div>
+          <div class="field full"><label for="entryEvidence">佐證／備註</label><textarea id="entryEvidence" name="evidence" maxlength="300" placeholder="描述資料來源或佐證文件（Demo 不會上傳實際檔案）"></textarea></div>
+        </div>
+        <div class="modal-actions"><button class="btn" type="button" id="modalCancel">取消</button><button class="btn btn-primary" type="submit">儲存示範資料</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "sen-esg-demo-v1";
+      const initialState = {
+        entries: [
+          { id: 1, name: "範疇一：固定燃燒排放", code: "ENV-001 · 溫室氣體", category: "環境", owner: "王志明", unit: "tCO₂e", value: 86.4, status: "待審核", due: "2026-12-18", evidence: "鍋爐燃料採購紀錄" },
+          { id: 2, name: "範疇二：外購電力排放", code: "ENV-002 · 溫室氣體", category: "環境", owner: "陳怡君", unit: "tCO₂e", value: 1197.6, status: "待審核", due: "2026-12-20", evidence: "台電帳單與排放係數版本" },
+          { id: 3, name: "能源消耗：辦公室用電", code: "ENV-014 · 能源", category: "環境", owner: "林冠宇", unit: "MWh", value: 2240, status: "已核准", due: "2026-12-15", evidence: "各據點電費帳單" },
+          { id: 4, name: "員工訓練平均時數", code: "SOC-006 · 人才發展", category: "社會", owner: "許雅婷", unit: "小時／人", value: null, status: "待填報", due: "2026-12-22", evidence: "" },
+          { id: 5, name: "董事會女性席次比例", code: "GOV-003 · 治理", category: "治理", owner: "蔡佩珊", unit: "%", value: 33.3, status: "已核准", due: "2026-12-16", evidence: "董事會名冊" },
+          { id: 6, name: "範疇三：商務差旅排放", code: "ENV-021 · 溫室氣體", category: "環境", owner: "王志明", unit: "tCO₂e", value: null, status: "待填報", due: "2026-12-27", evidence: "" },
+          { id: 7, name: "職業安全事故率", code: "SOC-011 · 職安", category: "社會", owner: "林冠宇", unit: "件／200,000 工時", value: 0.42, status: "待審核", due: "2026-12-23", evidence: "職安月報" },
+          { id: 8, name: "再生能源使用比例", code: "ENV-016 · 能源", category: "環境", owner: "陳怡君", unit: "%", value: null, status: "待填報", due: "2026-12-28", evidence: "" }
+        ],
+        valueModel: {
+          investment: 1500000,
+          energySavings: 1200000,
+          marketOpportunity: 0,
+          riskAvoidance: 450000
+        },
+        risks: [
+          { id: 1, name: "極端高溫影響營運效率", type: "實體風險", priority: "高優先級", horizon: "中期 · 3–5 年", owner: "營運管理部", description: "高溫可能提高廠區冷卻需求與能源成本，並影響戶外作業安全。需評估據點曝險、調適措施與財務影響。" },
+          { id: 2, name: "碳定價與法規轉型風險", type: "轉型風險", priority: "高優先級", horizon: "短至中期 · 1–5 年", owner: "永續暨法遵部", description: "碳定價與揭露規範變化可能增加營運及供應鏈成本。需持續追蹤政策，盤點排放熱點與因應方案。" },
+          { id: 3, name: "能源效率提升機會", type: "轉型機會", priority: "中優先級", horizon: "短期 · 1–3 年", owner: "廠務工程部", description: "設備汰換與能源管理可降低能耗並提升營運效率；效益需由試點數據與投資評估驗證。" },
+          { id: 4, name: "低碳產品與服務需求", type: "市場機會", priority: "中優先級", horizon: "中長期 · 3–10 年", owner: "產品策略部", description: "客戶對低碳產品資訊的需求增加，可能帶來新產品機會；需評估產品生命週期資料與市場需求。" },
+          { id: 5, name: "供應鏈氣候資訊可得性", type: "價值鏈風險", priority: "待評估", horizon: "中期 · 3–5 年", owner: "採購管理部", description: "供應商排放與氣候風險資料有限，可能影響價值鏈評估及揭露完整性。" },
+          { id: 6, name: "水資源供應與營運韌性", type: "實體風險", priority: "待評估", horizon: "長期 · 5 年以上", owner: "營運管理部", description: "水資源供應變化可能影響部分營運據點，需結合所在地風險資料進一步分析。" }
+        ],
+        disclosures: [
+          { id: "S1-GOV", ref: "IFRS S1 · 治理", name: "永續相關風險與機會的治理", desc: "治理機構與管理階層如何監督及管理永續相關風險與機會。", owner: "董事會辦公室", status: "已完成" },
+          { id: "S1-STR", ref: "IFRS S1 · 策略", name: "永續風險與機會及企業展望", desc: "可能合理預期影響企業展望的風險與機會，以及相關時間範圍。", owner: "策略發展部", status: "進行中" },
+          { id: "S1-RM", ref: "IFRS S1 · 風險管理", name: "風險識別、評估與監控流程", desc: "企業如何識別、評估、排序及監控永續相關風險與機會。", owner: "風險管理部", status: "已完成" },
+          { id: "S1-MT", ref: "IFRS S1 · 指標與目標", name: "適用指標、目標及績效", desc: "用於衡量、監督及管理永續風險與機會的指標及目標。", owner: "永續管理部", status: "需補充" },
+          { id: "S2-GOV", ref: "IFRS S2 · 治理", name: "氣候治理與監督", desc: "負責氣候相關風險與機會監督的治理機制與管理流程。", owner: "董事會辦公室", status: "已完成" },
+          { id: "S2-STR", ref: "IFRS S2 · 策略", name: "氣候風險、機會與策略韌性", desc: "氣候相關風險與機會對策略、決策及韌性分析的影響。", owner: "策略發展部", status: "進行中" },
+          { id: "S2-RM", ref: "IFRS S2 · 風險管理", name: "氣候風險管理流程", desc: "氣候風險識別與評估如何納入整體風險管理。", owner: "風險管理部", status: "已完成" },
+          { id: "S2-MET", ref: "IFRS S2 · 指標", name: "溫室氣體排放與氣候指標", desc: "管理氣候風險與機會所使用的排放資料、指標及計算依據。", owner: "永續管理部", status: "進行中" },
+          { id: "S2-TGT", ref: "IFRS S2 · 目標", name: "氣候相關目標與進展", desc: "氣候相關目標、基準與目標進度及其追蹤方式。", owner: "永續管理部", status: "需補充" },
+          { id: "S1-CON", ref: "IFRS S1 · 連結資訊", name: "與財務報導的連結", desc: "永續相關財務揭露與財務報表間的關聯及一致性。", owner: "財務部", status: "已完成" },
+          { id: "S2-VALUE", ref: "IFRS S2 · 價值鏈", name: "價值鏈氣候資料", desc: "與企業價值鏈相關的氣候風險、機會與適用資料。", owner: "採購管理部", status: "已完成" },
+          { id: "S1-BOUND", ref: "IFRS S1 · 報導邊界", name: "報導實體與期間", desc: "報導期間、報導實體及邊界的一致性與依據。", owner: "財務部", status: "已完成" }
+        ]
+      };
+
+      let state;
+      let migratedValueModel = false;
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        const savedState = saved ? JSON.parse(saved) : null;
+        state = savedState ? { ...structuredClone(initialState), ...savedState } : structuredClone(initialState);
+        const previousValueDefaults = { investment: 3000000, energySavings: 1200000, marketOpportunity: 2400000, riskAvoidance: 800000 };
+        if (savedState?.valueModel && Object.entries(previousValueDefaults).every(([key, value]) => savedState.valueModel[key] === value)) {
+          state.valueModel = { ...initialState.valueModel };
+          migratedValueModel = true;
+        }
+      } catch {
+        state = structuredClone(initialState);
+      }
+      state.valueModel = { ...initialState.valueModel, ...(state.valueModel || {}) };
+      for (const [key, defaultValue] of Object.entries(initialState.valueModel)) {
+        if (!Number.isFinite(state.valueModel[key]) || state.valueModel[key] < 0) state.valueModel[key] = defaultValue;
+      }
+
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+      const save = () => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch { toast("瀏覽器無法儲存資料；本次操作可能不會保留。"); }
+      };
+      if (migratedValueModel) save();
+      let toastTimer;
+      function toast(message) {
+        const box = $("#toast");
+        box.textContent = message;
+        box.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.remove("show"), 2800);
+      }
+      let voiceEnabled = false;
+      let speechRequestId = 0;
+      function setNarrationPlaying(isPlaying) {
+        const button = $("#narrationButton");
+        button.setAttribute("aria-busy", String(isPlaying));
+        button.setAttribute("aria-label", isPlaying ? "語音介紹播放中" : "直接播放本頁介紹");
+        $("span[aria-hidden='true']", button).textContent = isPlaying ? "■" : "▶";
+        $(".narration-label", button).textContent = isPlaying ? "播放中…" : "直接播放";
+      }
+      function showSpeechWarning(message) {
+        $("#speechWarningMessage").textContent = message;
+        $("#speechWarning").hidden = false;
+      }
+      function speak(message, force = false) {
+        if ((!voiceEnabled && !force) || !("speechSynthesis" in window) || !message) return false;
+        const requestId = ++speechRequestId;
+        const synthesis = window.speechSynthesis;
+        try {
+          synthesis.cancel();
+          $("#speechTranscript").textContent = message;
+          const utterance = new SpeechSynthesisUtterance(message);
+          const voices = synthesis.getVoices();
+          const chineseVoice = voices.find((voice) => /^zh[-_]TW/i.test(voice.lang)) ||
+            voices.find((voice) => /^(zh|cmn)([-_]|$)/i.test(voice.lang));
+          if (!chineseVoice) {
+            const reason = voices.length
+              ? "目前瀏覽器沒有提供中文語音。請在裝置或瀏覽器安裝繁體中文語音套件後，再按「本頁介紹」。"
+              : "目前瀏覽器回報沒有可用的語音引擎，因此無法發聲。請安裝繁體中文語音套件，或改用已啟用中文語音的瀏覽器。";
+            showSpeechWarning(reason);
+            toast("找不到可播放的中文語音");
+            return false;
+          }
+          $("#speechWarning").hidden = true;
+          utterance.lang = chineseVoice.lang;
+          utterance.rate = 0.96;
+          utterance.pitch = 1;
+          utterance.voice = chineseVoice;
+          utterance.onstart = () => {
+            if (requestId === speechRequestId) setNarrationPlaying(true);
+          };
+          utterance.onend = () => {
+            if (requestId === speechRequestId) setNarrationPlaying(false);
+          };
+          utterance.onerror = (event) => {
+            if (requestId !== speechRequestId || event.error === "interrupted" || event.error === "canceled") return;
+            setNarrationPlaying(false);
+            showSpeechWarning(`瀏覽器語音引擎回報「${event.error}」。請確認裝置未靜音、中文語音套件已安裝，並允許瀏覽器播放語音。`);
+            toast("語音引擎無法播放，請查看說明");
+          };
+          synthesis.speak(utterance);
+          return true;
+        } catch (error) {
+          setNarrationPlaying(false);
+          showSpeechWarning("無法啟動語音服務。請確認瀏覽器支援中文語音合成，並檢查裝置的語音設定。");
+          toast("無法啟動語音播放，請確認瀏覽器的語音服務可用。");
+          return false;
+        }
+      }
+      const viewNarrations = {
+        carbon: "碳足跡是什麼？它是企業、產品或活動在明確範圍與期間內，直接或間接造成的溫室氣體排放總量，通常換算成二氧化碳當量。企業盤查常分範疇一直接排放、範疇二外購能源間接排放，以及範疇三其他價值鏈排放。估算時以活動數據乘上適用排放係數，例如用電量乘電力係數；正式計算要依地區、年度和邊界確認係數來源。碳管理的商業模式包括盤查顧問、第三方查驗、碳軟體與數據、減碳工程，以及教育訓練。盤查顧問進入門檻較低但靠人力；查驗門檻較高；軟體可訂閱規模化但前期開發成本高；減碳工程金額較大但需技術與資金；教育訓練成本低但成長天花板較低。網通產業可優先整合基地台與機房的電表、網管、空調及設備運轉資料，找出異常耗電並建議休眠或汰換時機，節省的電費成效直接且容易驗證。第二步是供應商碳數據平台，向設備、施工、維運及物流供應商收取範疇三資料。第三步可把網路與機房排放分攤到每 GB 流量、企業專線、設備或雲端服務。第四步是綠電調度與憑證追蹤。建議第一優先做能省電的能耗管理，再延伸供應鏈、產品碳足跡與綠電管理。可收費方式包括站點能源管理年費、供應鏈平台企業年費、碳分攤報告費及節能成效服務。減量成效不等於營收，所有假設仍需以實際帳單、設備數據與排放係數驗證。按「看碳減量商機試算」可查看示範案例。",
+        dashboard: "永續管理總覽。這是長官與永續管理者的總覽頁。上方四張卡片呈現資料完成率、待審核任務、範疇一與範疇二排放，以及揭露資料缺口。中間的折線圖顯示每月排放趨勢，旁邊呈現 IFRS 永續揭露四大主題的準備度。下方可以查看近期資料任務與最近活動。按新增資料可建立填報項目。",
+        value: "碳足跡減量商業價值試算。先設定組織與營運邊界，盤點範疇一、二、三的活動數據，再以活動數據乘排放係數估算排放。示範案例以節電三百 MWh、電力係數每 MWh 零點五噸二氧化碳當量計算，年減量一百五十噸；節能費用可直接量化，碳成本降低只有在公司確實承擔碳費或碳價時才能列入。預設投入一百五十萬元、年度效益一百六十五萬元、淨效益十五萬元，ROI 約百分之十。數字與係數全為虛構示範，實際需按公司所在地、年度和正式排放係數核實。下方另有企業案例參考，但不應把集團營收直接當成自家回報。",
+        collection: "資料收集。此頁用來管理 ESG 指標的填報、佐證與審核。可使用搜尋欄查找指標或負責人，使用狀態選單篩選待填報、待審核或已核准項目。按新增資料項目可以建立資料；待審核項目可按核准。所有示範操作只儲存在目前瀏覽器。",
+        risks: "風險與機會。此頁列出示範企業識別的氣候與永續議題，包括極端高溫、碳定價、能源效率與低碳產品機會。每張卡片顯示議題類型、優先級、時間範圍和負責單位。按新增風險或機會，可以加入自己的示範項目。",
+        disclosures: "揭露管理。此頁追蹤 IFRS S1 一般永續揭露與 IFRS S2 氣候揭露的準備情況。每張卡片包含揭露主題、簡介、責任單位與狀態。按更新狀態可依序切換需補充、進行中與已完成。此 Demo 的對照僅供展示，正式適用性仍須由公司確認。",
+        settings: "設定與資料字典。此頁說明 Demo 的示範企業、報導年度與 IFRS S1、S2 對照範圍。這是本機原型，沒有登入、後端資料庫或正式系統介接；公司與數值都是虛構示範資料。"
+      };
+      function playNarration(message) {
+        $("#speechTranscript").textContent = message;
+        if (!("speechSynthesis" in window)) {
+          showSpeechWarning("此瀏覽器不支援語音合成。請使用支援語音合成並已安裝繁體中文語音的瀏覽器。");
+          return false;
+        }
+        return speak(message, true);
+      }
+      function playCurrentNarration() {
+        const activeView = $(".view.active");
+        const viewName = activeView?.id.replace("view-", "");
+        const narration = viewName === "value" ? valueSummaryText() : viewNarrations[viewName];
+        return narration ? playNarration(narration) : false;
+      }
+      function statusClass(status) {
+        return status === "已核准" || status === "已完成" ? "approved" : status === "待審核" || status === "進行中" ? "review" : status === "需補充" ? "risk" : "pending";
+      }
+      function fmtDate(date) {
+        if (!date) return "未設定";
+        const parts = date.split("-");
+        return parts.length === 3 ? `${parts[1]}/${parts[2]}` : safe(date);
+      }
+      function entryCell(item) {
+        return `<div class="metric-name">${safe(item.name)}</div><div class="metric-code">${safe(item.code || `${item.category} · 新增資料`)}</div>`;
+      }
+      function entryRows(items, dashboard = false) {
+        if (!items.length) return `<tr><td colspan="${dashboard ? 5 : 6}"><div class="empty-state">沒有符合條件的資料</div></td></tr>`;
+        return items.map((item) => {
+          const value = item.value === null || item.value === "" || item.value === undefined ? "—" : `${safe(item.value)} ${safe(item.unit)}`;
+          if (dashboard) return `<tr><td>${entryCell(item)}</td><td>${safe(item.owner || "未指派")}</td><td><span class="status ${statusClass(item.status)}">${safe(item.status)}</span></td><td>${fmtDate(item.due)}</td><td><button class="btn btn-small" data-entry-action="edit" data-id="${item.id}">查看</button></td></tr>`;
+          return `<tr><td>${entryCell(item)}</td><td><div class="owner"><span class="owner-avatar">${safe((item.owner || "未").slice(0, 1))}</span>${safe(item.owner || "未指派")}</div></td><td>${value}</td><td><span class="status ${statusClass(item.status)}">${safe(item.status)}</span></td><td>${fmtDate(item.due)}</td><td>${item.status === "待審核" ? `<button class="btn btn-small btn-soft" data-entry-action="approve" data-id="${item.id}">核准</button> <button class="btn btn-small" data-entry-action="edit" data-id="${item.id}">查看</button>` : `<button class="btn btn-small" data-entry-action="edit" data-id="${item.id}">查看／編輯</button>`}</td></tr>`;
+        }).join("");
+      }
+      function renderEntries() {
+        const query = ($("#searchInput")?.value || "").trim().toLowerCase();
+        const filter = $("#statusFilter")?.value || "all";
+        const filtered = state.entries.filter((item) => {
+          const text = `${item.name} ${item.code || ""} ${item.owner || ""} ${item.category || ""}`.toLowerCase();
+          return (!query || text.includes(query)) && (filter === "all" || item.status === filter);
+        });
+        $("#collectionRows").innerHTML = entryRows(filtered);
+        $("#dashboardRows").innerHTML = entryRows(state.entries.slice(0, 4), true);
+        $("#collection-count").textContent = `共 ${filtered.length} 筆資料`;
+        $("#dashboard-footer").textContent = `顯示最近 ${Math.min(4, state.entries.length)} 筆任務`;
+        const needsReview = state.entries.filter((item) => item.status === "待審核").length;
+        $("#pending-count").textContent = needsReview;
+        $("#kpi-review").textContent = needsReview;
+        const complete = state.entries.filter((item) => item.status === "已核准").length;
+        $("#kpi-completion").textContent = `${Math.round((complete / Math.max(state.entries.length, 1)) * 100)}%`;
+      }
+      function renderRisks() {
+        $("#risk-total").textContent = state.risks.length;
+        $("#riskGrid").innerHTML = state.risks.map((risk) => `<article class="card risk-card">
+          <div class="risk-card-top"><span class="risk-tag">${safe(risk.type)}</span><span class="status ${risk.priority === "高優先級" ? "risk" : risk.priority === "中優先級" ? "pending" : "review"}">${safe(risk.priority)}</span></div>
+          <h3>${safe(risk.name)}</h3><p>${safe(risk.description)}</p>
+          <div class="risk-meta"><span>時間範圍　<strong>${safe(risk.horizon)}</strong></span><span>負責單位　<strong>${safe(risk.owner)}</strong></span></div>
+        </article>`).join("");
+      }
+      function renderDisclosures() {
+        const completed = state.disclosures.filter((item) => item.status === "已完成").length;
+        const gaps = state.disclosures.filter((item) => item.status === "需補充").length;
+        $("#disclosure-total").textContent = state.disclosures.length;
+        $("#disclosure-gaps").textContent = gaps;
+        $("#kpi-gaps").textContent = gaps + state.entries.filter((item) => item.status === "待填報").length;
+        $("#disclosureGrid").innerHTML = state.disclosures.map((item) => `<article class="card disclosure-card">
+          <div class="disclosure-head"><span class="disclosure-ref">${safe(item.ref)}</span><span class="status ${statusClass(item.status)}">${safe(item.status)}</span></div>
+          <h3>${safe(item.name)}</h3><p>${safe(item.desc)}</p>
+          <div class="disclosure-foot"><span class="disclosure-owner">負責單位：${safe(item.owner)}</span><button class="btn btn-small" data-disclosure-action="cycle" data-id="${safe(item.id)}">更新狀態</button></div>
+        </article>`).join("");
+      }
+      const money = (amount) => `${amount < 0 ? "-NT$" : "NT$"}${Math.abs(Math.round(amount)).toLocaleString("zh-TW")}`;
+      function renderValueModel() {
+        const { investment, energySavings, marketOpportunity, riskAvoidance } = state.valueModel;
+        const benefits = energySavings + marketOpportunity + riskAvoidance;
+        const net = benefits - investment;
+        const roi = investment > 0 ? net / investment * 100 : null;
+        const paybackMonths = benefits > 0 && investment > 0 ? investment / benefits * 12 : null;
+        const values = [
+          ["energy", energySavings],
+          ["market", marketOpportunity],
+          ["risk", riskAvoidance],
+          ["investment", investment]
+        ];
+        const maxValue = Math.max(...values.map(([, value]) => value), 1);
+        $("#value-investment").textContent = money(investment);
+        $("#value-benefit").textContent = money(benefits);
+        $("#value-net").textContent = money(net);
+        $("#value-net").style.color = net < 0 ? "var(--red)" : "var(--ink)";
+        $("#value-roi").textContent = roi === null ? "—" : `${Math.round(roi)}%`;
+        $("#value-payback").textContent = paybackMonths === null ? "投入或效益為 0，無法計算回收期" : `估算回收期約 ${paybackMonths.toFixed(1)} 個月`;
+        $("#dashboard-value-benefit").textContent = money(benefits);
+        $("#dashboard-value-net").textContent = money(net);
+        $("#dashboard-value-net").style.color = net < 0 ? "var(--red)" : "var(--ink)";
+        $("#dashboard-value-roi").textContent = roi === null ? "—" : `${Math.round(roi)}%`;
+        $("#amount-energy").textContent = $("#summary-energy").textContent = money(energySavings);
+        $("#amount-market").textContent = $("#summary-market").textContent = money(marketOpportunity);
+        $("#amount-risk").textContent = $("#summary-risk").textContent = money(riskAvoidance);
+        $("#amount-investment").textContent = money(investment);
+        $("#summary-benefit").textContent = money(benefits);
+        for (const [key, value] of values) {
+          const bar = $(`#bar-${key}`);
+          bar.style.width = `${Math.max(0, value / maxValue * 100)}%`;
+        }
+        for (const input of $$("[data-value-input]")) {
+          if (document.activeElement !== input) input.value = state.valueModel[input.dataset.valueInput];
+        }
+        const scenarios = [
+          { name: "保守情境", factor: 0.6, className: "" },
+          { name: "基準情境", factor: 1, className: "selected" },
+          { name: "樂觀情境", factor: 1.35, className: "" }
+        ];
+        $("#valueScenarios").innerHTML = scenarios.map((scenario) => {
+          const scenarioBenefit = benefits * scenario.factor;
+          const scenarioNet = scenarioBenefit - investment;
+          const scenarioRoi = investment > 0 ? `${Math.round(scenarioNet / investment * 100)}%` : "—";
+          return `<article class="card value-scenario ${scenario.className}">
+            <div class="scenario-label">${scenario.name} · 效益係數 ${Math.round(scenario.factor * 100)}%</div>
+            <div class="scenario-net" style="color:${scenarioNet < 0 ? "var(--red)" : "var(--ink)"}">${money(scenarioNet)}</div>
+            <div class="scenario-roi">預估淨效益 · ROI ${scenarioRoi}</div>
+          </article>`;
+        }).join("");
+      }
+      function render() { renderEntries(); renderRisks(); renderDisclosures(); renderValueModel(); }
+      function valueSummaryText() {
+        const { investment, energySavings, marketOpportunity, riskAvoidance } = state.valueModel;
+        const benefits = energySavings + marketOpportunity + riskAvoidance;
+        const net = benefits - investment;
+        const roi = investment > 0 ? `${Math.round(net / investment * 100)}%` : "無法計算";
+        return `碳足跡減量商業價值基準情境。一年期碳盤查與減碳投入假設為${money(investment)}，能源費用節省${money(energySavings)}，低碳產品增量毛利${money(marketOpportunity)}，碳成本降低估值${money(riskAvoidance)}。年度效益機會合計${money(benefits)}，扣除投入後預估淨效益${money(net)}，投資報酬率約${roi}。碳成本降低僅在公司確實承擔相關費用且有證據時才成立，否則應填零。排放與財務數字皆為可調整示範假設，不是實際績效或收益保證。`;
+      }
+
+      const viewTitles = { carbon: "碳足跡介紹", dashboard: "總覽儀表板", value: "商業價值試算", collection: "資料收集", risks: "風險與機會", disclosures: "揭露管理", settings: "設定與資料字典" };
+      function showView(name) {
+        if (!viewTitles[name]) return;
+        $$(".view").forEach((view) => view.classList.toggle("active", view.id === `view-${name}`));
+        $$(".nav [data-view]").forEach((button) => button.classList.toggle("active", button.dataset.view === name));
+        $("#crumb-title").textContent = viewTitles[name];
+        $("#sidebar").classList.remove("open");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        speak(viewNarrations[name]);
+      }
+      function openModal(title = "新增資料項目", description = "填寫示範資料以測試收集流程.") {
+        $("#modalTitle").textContent = title;
+        $("#modalDescription").textContent = description;
+        $("#modalBackdrop").classList.add("open");
+        setTimeout(() => $("#entryName").focus(), 30);
+      }
+      function closeModal() { $("#modalBackdrop").classList.remove("open"); $("#entryForm").reset(); }
+      function downloadCsv() {
+        const rows = [["指標", "類別", "負責人", "數值", "單位", "狀態", "期限", "佐證／備註"], ...state.entries.map((item) => [item.name, item.category, item.owner, item.value ?? "", item.unit, item.status, item.due, item.evidence])];
+        const csv = "\uFEFF" + rows.map((row) => row.map((field) => `"${String(field ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url; link.download = "ESG-demo-資料清單.csv"; link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast("已匯出示範資料 CSV");
+      }
+      function handleEntryAction(action, id) {
+        const item = state.entries.find((entry) => entry.id === Number(id));
+        if (!item) return;
+        if (action === "approve") {
+          item.status = "已核准";
+          save(); render();
+          const message = `已核准「${item.name}」`;
+          toast(message);
+          speak(message);
+          return;
+        }
+        $("#entryName").value = item.name;
+        $("#entryCategory").value = item.category;
+        $("#entryUnit").value = item.unit;
+        $("#entryValue").value = item.value ?? "";
+        $("#entryOwner").value = item.owner ?? "";
+        $("#entryDue").value = item.due || "";
+        $("#entryStatus").value = item.status === "已核准" ? "待審核" : item.status;
+        $("#entryEvidence").value = item.evidence || "";
+        $("#entryForm").dataset.editId = item.id;
+        openModal("編輯資料項目", "修改後會保存在此瀏覽器的示範資料中。");
+      }
+
+      document.addEventListener("click", (event) => {
+        const nav = event.target.closest("[data-view], [data-nav]");
+        if (nav) { showView(nav.dataset.view || nav.dataset.nav); return; }
+        const actionButton = event.target.closest("[data-action]");
+        if (actionButton) {
+          const action = actionButton.dataset.action;
+          if (action === "add-entry") { delete $("#entryForm").dataset.editId; openModal(); }
+          else if (action === "export") downloadCsv();
+          else if (action === "add-risk") {
+            const name = prompt("請輸入風險／機會名稱：");
+            if (name?.trim()) {
+              const description = prompt("簡述影響或機會（可留白）：") || "待補充風險或機會說明。";
+              state.risks.unshift({ id: Date.now(), name: name.trim(), type: "待分類", priority: "待評估", horizon: "待評估", owner: "永續管理部", description });
+              save(); renderRisks();
+              const message = "已新增風險／機會示範項目";
+              toast(message);
+              speak(message);
+            }
+          } else if (action === "reset-demo") {
+            if (confirm("確定重設此瀏覽器中的 Demo 資料？此動作會清除目前新增與修改的項目。")) {
+              state = structuredClone(initialState); save(); render(); toast("示範資料已重設");
+            }
+          } else if (action === "help") toast("操作提示：從「資料收集」新增、審核項目；狀態存在目前瀏覽器。");
+          else if (action === "activity") toast("此 Demo 僅列出部分示範活動紀錄。");
+          else if (action === "disclosure-help") toast("先指派負責人、補齊資料與佐證，再由授權人員更新完成狀態。");
+          else if (action === "carbon-narration") {
+            toast("正在直接播放碳足跡介紹");
+            playNarration(viewNarrations.carbon);
+          }
+          else if (action === "value-narration") {
+            toast("正在播放商業價值摘要");
+            playNarration(valueSummaryText());
+          }
+          return;
+        }
+        const entryButton = event.target.closest("[data-entry-action]");
+        if (entryButton) { handleEntryAction(entryButton.dataset.entryAction, entryButton.dataset.id); return; }
+        const disclosureButton = event.target.closest("[data-disclosure-action]");
+        if (disclosureButton) {
+          const item = state.disclosures.find((entry) => entry.id === disclosureButton.dataset.id);
+          if (item) {
+            const cycle = { "需補充": "進行中", "進行中": "已完成", "已完成": "需補充" };
+            item.status = cycle[item.status] || "進行中";
+            save(); renderDisclosures();
+            const message = `「${item.name}」狀態已更新為${item.status}`;
+            toast(message);
+            speak(message);
+          }
+        }
+      });
+
+      $("#entryForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const value = form.get("value");
+        const item = {
+          name: String(form.get("name")).trim(),
+          code: "",
+          category: String(form.get("category")),
+          owner: String(form.get("owner")).trim() || "未指派",
+          unit: String(form.get("unit")).trim() || "—",
+          value: value === "" ? null : Number(value),
+          status: String(form.get("status")),
+          due: String(form.get("due")),
+          evidence: String(form.get("evidence")).trim()
+        };
+        if (!item.name || (value !== "" && !Number.isFinite(item.value))) { toast("請輸入有效的指標名稱與數值"); return; }
+        const editId = Number(event.currentTarget.dataset.editId);
+        if (editId) {
+          const index = state.entries.findIndex((entry) => entry.id === editId);
+          if (index >= 0) state.entries[index] = { ...state.entries[index], ...item };
+          delete event.currentTarget.dataset.editId;
+          toast("資料項目已更新");
+          speak(`資料項目「${item.name}」已更新`);
+        } else {
+          item.id = Date.now();
+          state.entries.unshift(item);
+          toast("資料項目已新增");
+          speak(`資料項目「${item.name}」已新增`);
+        }
+        save(); render(); closeModal(); showView("collection");
+      });
+      $("#searchInput").addEventListener("input", renderEntries);
+      $("#statusFilter").addEventListener("change", renderEntries);
+      for (const input of $$("[data-value-input]")) {
+        const updateAssumption = () => {
+          const value = input.valueAsNumber;
+          const valid = input.value !== "" && Number.isFinite(value) && value >= 0 && value <= 1000000000000;
+          input.setCustomValidity(valid ? "" : "請輸入 0 至 1,000,000,000,000 之間的金額。");
+          if (!valid) return false;
+          state.valueModel[input.dataset.valueInput] = value;
+          save();
+          renderValueModel();
+          return true;
+        };
+        input.addEventListener("input", updateAssumption);
+        input.addEventListener("change", () => {
+          if (!updateAssumption()) input.reportValidity();
+        });
+      }
+      $("#resetValueModel").addEventListener("click", () => {
+        state.valueModel = { ...initialState.valueModel };
+        save();
+        renderValueModel();
+        toast("已恢復示範商業價值假設");
+      });
+      $("#yearSelect").addEventListener("change", (event) => {
+        const message = `已切換至${event.target.value}，展示用資料不變。`;
+        toast(message);
+        speak(message);
+      });
+      $("#notificationButton").addEventListener("click", () => {
+        const message = "目前有 3 筆資料待審核，以及 2 項揭露需要補充。";
+        toast(message);
+        speak(message);
+      });
+      $("#narrationButton").addEventListener("click", () => {
+        const activeView = $(".view.active");
+        const viewName = activeView?.id.replace("view-", "");
+        const title = viewTitles[viewName] || "目前頁面";
+        toast(`正在播放「${title}」介紹`);
+        playCurrentNarration();
+      });
+      $("#transcriptToggle").addEventListener("click", () => {
+        const transcript = $("#speechTranscript");
+        transcript.hidden = !transcript.hidden;
+        $("#transcriptToggle").textContent = transcript.hidden ? "閱讀本頁文字介紹" : "收合文字介紹";
+      });
+      $("#voiceButton").addEventListener("click", () => {
+        voiceEnabled = !voiceEnabled;
+        const button = $("#voiceButton");
+        button.classList.toggle("active", voiceEnabled);
+        button.setAttribute("aria-pressed", String(voiceEnabled));
+        button.setAttribute("aria-label", voiceEnabled ? "關閉自動語音導覽" : "開啟自動語音導覽");
+        $(".voice-label", button).textContent = voiceEnabled ? "自動語音開啟" : "自動語音";
+        if (!("speechSynthesis" in window)) {
+          toast("此瀏覽器不支援語音合成");
+          voiceEnabled = false;
+          button.classList.remove("active");
+          button.setAttribute("aria-pressed", "false");
+          button.setAttribute("aria-label", "開啟自動語音導覽");
+          $(".voice-label", button).textContent = "自動語音";
+          return;
+        }
+        if (voiceEnabled) {
+          toast("自動語音導覽已開啟，正在介紹目前頁面");
+          if (!playCurrentNarration()) {
+            voiceEnabled = false;
+            button.classList.remove("active");
+            button.setAttribute("aria-pressed", "false");
+            button.setAttribute("aria-label", "開啟自動語音導覽");
+            $(".voice-label", button).textContent = "自動語音";
+          }
+        } else {
+          speechRequestId++;
+          window.speechSynthesis.cancel();
+          setNarrationPlaying(false);
+          toast("自動語音導覽已關閉");
+        }
+      });
+      $("#menuToggle").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
+      $("#modalClose").addEventListener("click", closeModal);
+      $("#modalCancel").addEventListener("click", closeModal);
+      $("#modalBackdrop").addEventListener("click", (event) => { if (event.target === $("#modalBackdrop")) closeModal(); });
+      document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeModal(); });
+      render();
+    })();
+  </script>
+</body>
+</html>
